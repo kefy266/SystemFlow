@@ -4,21 +4,17 @@
     "type": "split",
     "children": [
       {
-        "id": "284a5f7c74a01e92",
+        "id": "0d5d8512b17c1f77",
         "type": "tabs",
         "children": [
           {
-            "id": "f21adc9910196dc1",
+            "id": "9978462f2c253e23",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "README.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "README"
+              "title": "Yeni sekme"
             }
           }
         ]
@@ -188,8 +184,12 @@
       "bases:Yeni taban oluştur": false
     }
   },
-  "active": "f21adc9910196dc1",
+  "active": "9978462f2c253e23",
   "lastOpenFiles": [
+    "file:/home/kagan/.claude/projects/-home-kagan-Edge/memory/MEMORY.md",
+    "file:/home/kagan/Origin Edge/bilgiler.md",
+    "file:/home/kagan/İndirilenler/Ilac_Takip_25Kasim-25Subat.pdf",
+    "file:/home/kagan/Belgeler/LimeOBS Ders Programı.pdf",
     "README.md"
   ]
 }
