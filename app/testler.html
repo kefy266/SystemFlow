@@ -175,6 +175,29 @@ h1 span {
     text-align: center;
 }
 
+.refresh-button {
+    display: block;
+    margin: 0 0 1.25rem auto;
+    padding: .65rem 1rem;
+    color: white;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 600;
+    background: var(--nate-600);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+}
+
+.refresh-button:hover {
+    background: var(--nate-700);
+}
+
+.refresh-button:disabled {
+    cursor: wait;
+    opacity: .65;
+}
+
 /* TABLET VE MOBİL */
 
 @media (max-width: 768px) {
@@ -194,6 +217,7 @@ h1 span {
     <div class="card">
         <span class="badge">System Flow Inspector</span>
         <h1>System Flow — <span>Test Sonuçları</span></h1>
+        <button class="refresh-button" id="refresh" type="button">Testleri yenile</button>
 
         <div class="row"><span class="label">Disk yazma hızı</span><span class="value" id="disk-write">—</span></div>
         <div class="row"><span class="label">Disk okuma hızı</span><span class="value" id="disk-read">—</span></div>
@@ -208,6 +232,7 @@ h1 span {
 
     <script>
         const statusElement = document.getElementById("status");
+        const refreshButton = document.getElementById("refresh");
         const showValue = (id, value) => {
             document.getElementById(id).textContent = value;
         };
@@ -216,46 +241,64 @@ h1 span {
                 ? `${(bitsPerSecond / 1_000_000).toFixed(2)} Mbps`
                 : "—";
 
-        fetch("/vtesteriler.json", { cache: "no-store" })
-            .then((response) => {
+        async function loadResults() {
+            const response = await fetch("/vtesteriler.json", { cache: "no-store" });
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const data = await response.json();
+            const disk = data.disk_speedtest || {};
+            const network = data.speedtest || {};
+
+            showValue(
+                "disk-write",
+                Number.isFinite(disk.write_mbps) ? `${disk.write_mbps} MB/s` : disk.error || "—"
+            );
+            showValue(
+                "disk-read",
+                Number.isFinite(disk.read_mbps) ? `${disk.read_mbps} MB/s` : disk.error || "—"
+            );
+
+            if (network.error) {
+                showValue("download", "—");
+                showValue("upload", "—");
+                showValue("ping", "—");
+                showValue("server", "—");
+                statusElement.textContent = `İnternet testi yapılamadı: ${network.error}`;
+                return;
+            }
+
+            showValue("download", formatMbps(network.download));
+            showValue("upload", formatMbps(network.upload));
+            showValue("ping", Number.isFinite(network.ping) ? `${network.ping} ms` : "—");
+            showValue(
+                "server",
+                [network.server?.name, network.server?.country].filter(Boolean).join(", ") || "—"
+            );
+            statusElement.textContent = "Test sonuçları yüklendi.";
+        }
+
+        refreshButton.addEventListener("click", async () => {
+            refreshButton.disabled = true;
+            statusElement.textContent = "Sistem ve hız testleri çalıştırılıyor...";
+            try {
+                const response = await fetch("/api/yenile", { method: "POST" });
+                const result = await response.json();
                 if (!response.ok) {
-                    throw new Error(`HTTP ${response.status}`);
+                    const details = result.details?.map((item) => `${item.script}: ${item.error}`).join("; ");
+                    throw new Error(details || result.error || `HTTP ${response.status}`);
                 }
-                return response.json();
-            })
-            .then((data) => {
-                const disk = data.disk_speedtest || {};
-                const network = data.speedtest || {};
-
-                showValue(
-                    "disk-write",
-                    Number.isFinite(disk.write_mbps) ? `${disk.write_mbps} MB/s` : disk.error || "—"
-                );
-                showValue(
-                    "disk-read",
-                    Number.isFinite(disk.read_mbps) ? `${disk.read_mbps} MB/s` : disk.error || "—"
-                );
-
-                if (network.error) {
-                    statusElement.textContent = `İnternet testi yapılamadı: ${network.error}`;
-                    return;
-                }
-
-                showValue("download", formatMbps(network.download));
-                showValue("upload", formatMbps(network.upload));
-                showValue(
-                    "ping",
-                    Number.isFinite(network.ping) ? `${network.ping} ms` : "—"
-                );
-                showValue(
-                    "server",
-                    [network.server?.name, network.server?.country].filter(Boolean).join(", ") || "—"
-                );
-                statusElement.textContent = "Test sonuçları yüklendi.";
-            })
-            .catch((error) => {
+                await loadResults();
+            } catch (error) {
                 statusElement.textContent = `Sonuçlar yüklenemedi: ${error.message}`;
-            });
+            } finally {
+                refreshButton.disabled = false;
+            }
+        });
+
+        loadResults().catch((error) => {
+            statusElement.textContent = `Sonuçlar yüklenemedi: ${error.message}`;
+        });
     </script>
 </body>
 </html>

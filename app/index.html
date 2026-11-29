@@ -204,6 +204,7 @@ h1 span {
         <div class="row"><span class="label">RAM</span><span class="value" id="ram">—</span></div>
         <div class="row"><span class="label">Çekirdek</span><span class="value" id="cekirdek">—</span></div>
         <div class="row"><span class="label">Mevcut Dizin</span><span class="value" id="dizin">—</span></div>
+        <div class="row"><span class="label">Sistem Saati</span><span class="value" id="saat">—</span></div>
         <a href="https://github.com" target="_blank" style="display: block; text-align: center;">Made by kefy266. kefy266 is founder of Origin Edge</a>
     </div>
 
@@ -228,6 +229,7 @@ h1 span {
                 document.getElementById("ram").textContent = data.ram;
                 document.getElementById("cekirdek").textContent = data.cekirdek;
                 document.getElementById("dizin").textContent = data.mevcut_dizin;
+                document.getElementById("saat").textContent = data.saat;
             })
             .catch(() => {
                 document.querySelectorAll(".value").forEach(el => { el.textContent = "veri yok"; });

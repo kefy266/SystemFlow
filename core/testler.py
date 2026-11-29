@@ -53,10 +53,13 @@ def hiztesti():
     except json.JSONDecodeError as hata:
         return {"error": f"Gecersiz JSON sonucu: {hata}"}
 
+def saat_bilgisi():
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
         
 testveriler = {
     "disk_speedtest": disk_speedtest(),
     "speedtest": hiztesti(),
+    "saat": saat_bilgisi()
 }
 
 VERILER_YOLU = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "vtesteriler.json")
