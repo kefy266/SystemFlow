@@ -29,5 +29,10 @@ def test_verileri():
     return send_from_directory(ROOT_DIR, "vtesteriler.json")
 
 
+@app.get("/favicon.ico")
+def favicon():
+    return send_from_directory(ROOT_DIR, "favicon.ico")
+
+
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=8082)
